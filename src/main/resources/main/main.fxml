@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ColorPicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.effect.DropShadow?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.paint.Color?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="900.0" prefWidth="1600.0" style="-fx-background-color: #2b2b2b;"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.controller.Controller">
+
+    <center>
+        <StackPane style="-fx-background-color: #1e1e1e; -fx-border-color: #333; -fx-border-width: 1;">
+            <effect>
+                <DropShadow height="30.0" radius="14.5" width="30.0">
+                    <color>
+                        <Color opacity="0.5" />
+                    </color>
+                </DropShadow>
+            </effect>
+
+            <padding>
+                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            </padding>
+
+            <Canvas fx:id="canvas" height="850.0" width="1250.0" />
+        </StackPane>
+    </center>
+
+    <right>
+        <VBox prefHeight="900.0" prefWidth="320.0" spacing="15.0" style="-fx-background-color: #3c3f41; -fx-border-color: #222; -fx-border-width: 0 0 0 1;">
+            <padding>
+                <Insets bottom="20.0" left="15.0" right="15.0" top="20.0" />
+            </padding>
+
+            <Label text="Налаштування сцени" textFill="#e0e0e0">
+                <font>
+                    <Font name="Segoe UI Bold" size="18.0" />
+                </font>
+                <VBox.margin>
+                    <Insets bottom="5.0" />
+                </VBox.margin>
+            </Label>
+
+            <Separator opacity="0.1" />
+
+            <TitledPane animated="false" collapsible="false" style="-fx-text-fill: white;" text="Основні дії">
+                <font>
+                    <Font name="System Bold" size="12.0"/>
+                </font>
+                <VBox spacing="10.0">
+                    <Button maxWidth="Infinity" onAction="#handleDrawButton"
+                            style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-weight: bold;"
+                            text="Перемалювати">
+                        <padding>
+                            <Insets bottom="8.0" top="8.0"/>
+                        </padding>
+                        <cursor>
+                            <Cursor fx:constant="HAND"/>
+                        </cursor>
+                    </Button>
+                    <Button maxWidth="Infinity" onAction="#handleResetTransform"
+                            style="-fx-background-color: #555; -fx-text-fill: white; -fx-background-radius: 5;"
+                            text="Скинути камеру">
+                        <cursor>
+                            <Cursor fx:constant="HAND"/>
+                        </cursor>
+                    </Button>
+                </VBox>
+            </TitledPane>
+
+            <TitledPane animated="false" collapsible="false" text="Відображення">
+                <VBox spacing="12.0">
+                    <VBox spacing="5.0">
+                        <Label text="Колір ліній:" textFill="#333333"/>
+                        <ColorPicker fx:id="colorPicker" maxWidth="Infinity" style="-fx-background-radius: 5;"/>
+                    </VBox>
+
+                    <Separator opacity="0.5"/>
+
+                    <CheckBox fx:id="chkShowCenter" onAction="#handleShowCenterPoint" selected="true"
+                              text="Показати осі"/>
+                    <CheckBox fx:id="chkAutoRotate" onAction="#handleAutoRotateToggle" text="Авто-обертання"/>
+                    <CheckBox fx:id="chkZBuffer" onAction="#handleZBufferToggle" selected="true" text="Z-Buffer (Видалення невидимих)" />
+                </VBox>
+            </TitledPane>
+
+            <TitledPane animated="false" collapsible="false" text="Параметри">
+                <VBox spacing="15.0">
+                    <VBox spacing="5.0">
+                        <Label text="Осі обертання:"/>
+                        <HBox spacing="15.0">
+                            <CheckBox fx:id="chkRotateX" onAction="#handleAxisChange" text="X"/>
+                            <CheckBox fx:id="chkRotateY" onAction="#handleAxisChange" selected="true" text="Y"/>
+                            <CheckBox fx:id="chkRotateZ" onAction="#handleAxisChange" text="Z"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="5.0">
+                        <Label text="Швидкість обертання (клавіші):"/>
+                        <Slider fx:id="sliderRotationSpeed" blockIncrement="1.0" max="20.0" min="1.0" value="10.0"/>
+                    </VBox>
+                    <VBox spacing="5.0">
+                        <Label text="Швидкість авто-обертання:"/>
+                        <Slider fx:id="sliderAutoRotationSpeed" blockIncrement="1.0" max="5.0" min="0.1" value="1.5"/>
+                    </VBox>
+                    <VBox spacing="5.0">
+                        <Label text="Масштаб:"/>
+                        <Slider fx:id="sliderCellSize" max="200.0" min="50.0" value="100.0"/>
+                    </VBox>
+
+                    <Separator opacity="0.3"/>
+
+                    <VBox spacing="10.0">
+                        <CheckBox fx:id="chkShowFigureFace" onAction="#handleDrawFace" selected="true"
+                                  text="Малювати грані"/>
+                        <CheckBox fx:id="chkFigureFrame" onAction="#handleDrawFrameOfFigure" selected="true"
+                                  text="Малювати каркас"/>
+                    </VBox>
+                </VBox>
+            </TitledPane>
+
+            <Separator opacity="0.1">
+                <VBox.margin>
+                    <Insets top="10.0" />
+                </VBox.margin>
+            </Separator>
+
+            <VBox spacing="5.0" style="-fx-background-color: #333; -fx-background-radius: 5; -fx-padding: 10;">
+                <Label text="Гарячі клавіші:" textFill="#dddddd">
+                    <font>
+                        <Font name="System Bold" size="12.0" />
+                    </font>
+                </Label>
+                <Label text="W/S - Вверх/Вниз&#10;A/D - Вліво/Вправо&#10;Q/E - Zoom +/-&#10;R/F - Обертання" textFill="#999999" wrapText="true">
+                    <font>
+                        <Font name="Consolas" size="12.0" />
+                    </font>
+                </Label>
+            </VBox>
+
+        </VBox>
+    </right>
+</BorderPane>
