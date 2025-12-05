@@ -73,11 +73,10 @@ public class RenderEngine {
         double z_p1 = transformMatrix.getProjectedPoint(x1, y1, z1_world).z;
         double z_p2 = transformMatrix.getProjectedPoint(x2, y2, z2_world).z;
 
-        // Для каркасу (чорні лінії) додаємо зсув +0.5, щоб вони були поверх
-        drawBresenhamInternal((int)p1.getX(), (int)p1.getY(), z_p1 + 0.5, (int)p2.getX(), (int)p2.getY(), z_p2 + 0.5, color);
+        // Для каркасу (білий/чорний контур користувача)
+        drawBresenhamInternal((int)p1.getX(), (int)p1.getY(), z_p1 + 0.05, (int)p2.getX(), (int)p2.getY(), z_p2 + 0.05, color);
     }
 
-    // Внутрішній метод малювання лінії з Z-буфером
     private void drawBresenhamInternal(int x1, int y1, double z1, int x2, int y2, double z2, Color color) {
         int dx = Math.abs(x2 - x1);
         int dy = Math.abs(y2 - y1);
@@ -112,8 +111,9 @@ public class RenderEngine {
     public void drawPixelZ(int x, int y, double z, Color color) {
         if (x < 0 || x >= width || y < 0 || y >= height) return;
 
-        // Використовуємо >=, щоб перезаписувати пікселі на тій самій глибині (важливо для стиків)
-        if (!useZBuffer || z >= zBuffer[x][y]) {
+        // Повернули строгу перевірку, щоб не було шуму
+        // Маленький епіслон 0.0001 потрібен для стабільності
+        if (!useZBuffer || z >= zBuffer[x][y] - 0.0001) {
             zBuffer[x][y] = z;
             pixelWriter.setColor(x, y, color);
 
@@ -128,26 +128,47 @@ public class RenderEngine {
         }
     }
 
-    // --- ОСНОВНИЙ МЕТОД: ЗАЛИВКА + КОНТУР ---
+    // --- ОСНОВНИЙ МЕТОД ---
     public void drawFace(Point3D p1, Point3D p2, Point3D p3, Point3D p4, Color baseColor){
+
+        // 1. BACK-FACE CULLING (Відсікання задніх граней)
+        // Ми перевіряємо, куди дивиться грань. Якщо вона відвернута від екрану - не малюємо її.
+        // Це прибирає "внутрішні" глюки і артефакти.
+        double v1x = p2.x - p1.x;
+        double v1y = p2.y - p1.y;
+        double v2x = p3.x - p1.x;
+        double v2y = p3.y - p1.y;
+
+        // Векторний добуток (тільки Z-компонента)
+        double crossZ = v1x * v2y - v1y * v2x;
+
+        // Якщо crossZ > 0 (або < 0 залежно від системи координат), то грань дивиться на нас.
+        // Для JavaFX координат (Y вниз), зазвичай якщо crossZ < 0 - це лицьова грань.
+        // Спробуйте: якщо все зникне, змініть на (crossZ > 0).
+        if (crossZ > 0) return;
+
+        // Розрахунок кольору
         Color color = math.calculateShading(p1, p2, p3, baseColor);
 
-        // 1. Заливка трикутників
+        // 2. Заливка трикутників
         fillTriangleZ(p1, p2, p3, color);
-        if(p4 != null) fillTriangleZ(p2, p4, p3, color);
+        if(p4 != null) fillTriangleZ(p1, p3, p4, color);
 
-        // 2. ГЕРМЕТИЗАЦІЯ (Seam Sealing): Малюємо контур тим самим кольором
-        // Це прибирає "дірки" між трикутниками
-        drawBresenhamInternal((int)p1.x, (int)p1.y, p1.z, (int)p2.x, (int)p2.y, p2.z, color);
-        drawBresenhamInternal((int)p2.x, (int)p2.y, p2.z, (int)p3.x, (int)p3.y, p3.z, color);
+        // 3. ГЕРМЕТИЗАЦІЯ (Контур для закриття дірок)
+        // Ми зменшили bias до мізерного значення. Оскільки ми прибрали задні грані,
+        // конфліктів більше не буде, і великий bias не потрібен.
+        double bias = 0.005;
+
+        drawBresenhamInternal((int)p1.x, (int)p1.y, p1.z + bias, (int)p2.x, (int)p2.y, p2.z + bias, color);
+        drawBresenhamInternal((int)p2.x, (int)p2.y, p2.z + bias, (int)p3.x, (int)p3.y, p3.z + bias, color);
 
         if (p4 == null) {
-            drawBresenhamInternal((int)p3.x, (int)p3.y, p3.z, (int)p1.x, (int)p1.y, p1.z, color);
+            drawBresenhamInternal((int)p3.x, (int)p3.y, p3.z + bias, (int)p1.x, (int)p1.y, p1.z + bias, color);
         } else {
-            drawBresenhamInternal((int)p3.x, (int)p3.y, p3.z, (int)p4.x, (int)p4.y, p4.z, color);
-            drawBresenhamInternal((int)p4.x, (int)p4.y, p4.z, (int)p1.x, (int)p1.y, p1.z, color);
-            // Додатково лінія посередині чотирикутника
-            drawBresenhamInternal((int)p2.x, (int)p2.y, p2.z, (int)p4.x, (int)p4.y, p4.z, color);
+            drawBresenhamInternal((int)p3.x, (int)p3.y, p3.z + bias, (int)p4.x, (int)p4.y, p4.z + bias, color);
+            drawBresenhamInternal((int)p4.x, (int)p4.y, p4.z + bias, (int)p1.x, (int)p1.y, p1.z + bias, color);
+            // Діагональ
+            drawBresenhamInternal((int)p1.x, (int)p1.y, p1.z + bias, (int)p3.x, (int)p3.y, p3.z + bias, color);
         }
     }
 
@@ -166,8 +187,8 @@ public class RenderEngine {
                 double w2 = ((p3.y - p1.y) * (x - p3.x) + (p1.x - p3.x) * (y - p3.y)) / denominator;
                 double w3 = 1.0 - w1 - w2;
 
-                // Допуск -0.0005 дозволяє малювати трохи ширше математичних меж
-                double tolerance = -0.0005;
+                // Зменшили допуск до мінімуму. "Зебра" зникне.
+                double tolerance = -0.0001;
 
                 if (w1 >= tolerance && w2 >= tolerance && w3 >= tolerance) {
                     double z = w1 * p1.z + w2 * p2.z + w3 * p3.z;

@@ -56,21 +56,21 @@ public class DrawingSpaceShip {
 
             if(showFigureFace) {
                 Color faceColor;
-                // Логіка кольорів за групами полігонів (по 12 сегментів)
+                // Логіка кольорів для НОВОЇ моделі (90 полігонів)
                 if (i < 12) {
-                    faceColor = Color.TOMATO; // Ніс
+                    faceColor = Color.TOMATO; // Ніс (12)
                 } else if (i < 24) {
-                    faceColor = Color.WHITESMOKE; // Верхній обід
+                    faceColor = Color.WHITESMOKE; // Верхній перехід (12)
                 } else if (i < 36) {
-                    faceColor = Color.WHITESMOKE; // Корпус
+                    faceColor = Color.LIGHTGREY; // Корпус (12)
                 } else if (i < 48) {
-                    faceColor = Color.DIMGRAY; // Хвіст
+                    faceColor = Color.DIMGRAY; // Хвіст (12)
                 } else if (i < 60) {
-                    faceColor = Color.DARKSLATEGRAY; // Сопло
-                } else if (i < 72) {
-                    faceColor = Color.BLACK; // Дно
+                    faceColor = Color.DARKSLATEGRAY; // Сопло (12)
+                } else if (i < 70) {
+                    faceColor = Color.BLACK; // Дно (10)
                 } else {
-                    faceColor = Color.FIREBRICK; // Плавники
+                    faceColor = Color.FIREBRICK; // Плавники (20)
                 }
 
                 render.drawFace(p1, p2, p3, p4, faceColor);
@@ -82,12 +82,15 @@ public class DrawingSpaceShip {
                         (int)transformedFace[1].x, (int)transformedFace[1].y, (int)transformedFace[1].z, userColor);
                 render.drawLineBresenham((int)transformedFace[1].x, (int)transformedFace[1].y, (int)transformedFace[1].z,
                         (int)transformedFace[2].x, (int)transformedFace[2].y, (int)transformedFace[2].z, userColor);
+
                 if (p4 != null) {
+                    // Для чотирикутників
                     render.drawLineBresenham((int)transformedFace[2].x, (int)transformedFace[2].y, (int)transformedFace[2].z,
                             (int)transformedFace[3].x, (int)transformedFace[3].y, (int)transformedFace[3].z, userColor);
                     render.drawLineBresenham((int)transformedFace[3].x, (int)transformedFace[3].y, (int)transformedFace[3].z,
                             (int)transformedFace[0].x, (int)transformedFace[0].y, (int)transformedFace[0].z, userColor);
                 } else {
+                    // Для трикутників
                     render.drawLineBresenham((int)transformedFace[2].x, (int)transformedFace[2].y, (int)transformedFace[2].z,
                             (int)transformedFace[0].x, (int)transformedFace[0].y, (int)transformedFace[0].z, userColor);
                 }
