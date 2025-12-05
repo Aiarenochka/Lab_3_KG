@@ -10,146 +10,88 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Slider?>
 <?import javafx.scene.control.TitledPane?>
-<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.paint.Color?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="900.0" prefWidth="1600.0" style="-fx-background-color: #2b2b2b;"
-            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.controller.Controller">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="600.0" minWidth="900.0" prefHeight="800.0" prefWidth="1200.0" style="-fx-background-color: #2b2b2b;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.controller.Controller">
 
     <center>
-        <StackPane style="-fx-background-color: #1e1e1e; -fx-border-color: #333; -fx-border-width: 1;">
-            <effect>
-                <DropShadow height="30.0" radius="14.5" width="30.0">
-                    <color>
-                        <Color opacity="0.5" />
-                    </color>
-                </DropShadow>
-            </effect>
-
+        <StackPane style="-fx-background-color: #1e1e1e; -fx-border-color: #444; -fx-border-width: 1;">
             <padding>
-                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
             </padding>
-
-            <Canvas fx:id="canvas" height="850.0" width="1250.0" />
+            <Canvas fx:id="canvas" height="750.0" width="900.0" />
         </StackPane>
     </center>
 
     <right>
-        <VBox prefHeight="900.0" prefWidth="320.0" spacing="15.0" style="-fx-background-color: #3c3f41; -fx-border-color: #222; -fx-border-width: 0 0 0 1;">
-            <padding>
-                <Insets bottom="20.0" left="15.0" right="15.0" top="20.0" />
-            </padding>
+        <VBox prefWidth="300.0" spacing="10.0" style="-fx-background-color: #333333; -fx-padding: 15;">
 
-            <Label text="Налаштування сцени" textFill="#e0e0e0">
+            <Label alignment="CENTER" maxWidth="Infinity" text="SPACE ROCKET 3D" textFill="WHITE">
                 <font>
-                    <Font name="Segoe UI Bold" size="18.0" />
+                    <Font name="System Bold" size="20.0" />
                 </font>
-                <VBox.margin>
-                    <Insets bottom="5.0" />
-                </VBox.margin>
+                <padding>
+                    <Insets bottom="10.0" />
+                </padding>
             </Label>
 
-            <Separator opacity="0.1" />
-
-            <TitledPane animated="false" collapsible="false" style="-fx-text-fill: white;" text="Основні дії">
-                <font>
-                    <Font name="System Bold" size="12.0"/>
-                </font>
+            <TitledPane animated="false" collapsible="false" text="Рендеринг (Лаб 6)">
                 <VBox spacing="10.0">
-                    <Button maxWidth="Infinity" onAction="#handleDrawButton"
-                            style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-weight: bold;"
-                            text="Перемалювати">
-                        <padding>
-                            <Insets bottom="8.0" top="8.0"/>
-                        </padding>
+                    <CheckBox fx:id="chkZBuffer" onAction="#handleZBufferToggle" selected="true" text="Z-Buffer (Приховання ліній)" />
+                    <CheckBox fx:id="chkShowFigureFace" onAction="#handleDrawFace" selected="true" text="Показувати грані (Заливка)" />
+                    <CheckBox fx:id="chkFigureFrame" onAction="#handleDrawFrameOfFigure" selected="true" text="Показувати каркас (Сітка)" />
+                    <Separator />
+                    <Label text="Колір каркасу:" />
+                    <ColorPicker fx:id="colorPicker" maxWidth="Infinity" />
+                </VBox>
+            </TitledPane>
+
+            <TitledPane animated="false" collapsible="false" text="Трансформація (Лаб 5)">
+                <VBox spacing="10.0">
+                    <Label text="Масштаб (Zoom):" />
+                    <Slider fx:id="sliderCellSize" blockIncrement="10.0" max="250.0" min="50.0" value="120.0" />
+
+                    <Separator />
+
+                    <Label text="Осі обертання:" />
+                    <HBox alignment="CENTER_LEFT" spacing="15.0">
+                        <CheckBox fx:id="chkRotateX" onAction="#handleAxisChange" text="X" />
+                        <CheckBox fx:id="chkRotateY" onAction="#handleAxisChange" selected="true" text="Y" />
+                        <CheckBox fx:id="chkRotateZ" onAction="#handleAxisChange" text="Z" />
+                    </HBox>
+
+                    <CheckBox fx:id="chkAutoRotate" onAction="#handleAutoRotateToggle" selected="true" text="Авто-обертання" />
+
+                    <Label text="Швидкість обертання:" />
+                    <Slider fx:id="sliderAutoRotationSpeed" blockIncrement="0.1" max="5.0" min="0.0" value="1.0" />
+                </VBox>
+            </TitledPane>
+
+            <TitledPane animated="false" collapsible="false" text="Керування">
+                <VBox spacing="10.0">
+                    <Label text="WASD - Переміщення" textFill="GRAY" />
+                    <Label text="Q / E - Zoom" textFill="GRAY" />
+                    <Label text="R / F - Обертання вручну" textFill="GRAY" />
+
+                    <Separator />
+
+                    <Button maxWidth="Infinity" onAction="#handleResetTransform" style="-fx-background-color: #d9534f; -fx-text-fill: white;" text="Скинути позицію">
                         <cursor>
-                            <Cursor fx:constant="HAND"/>
+                            <Cursor fx:constant="HAND" />
                         </cursor>
                     </Button>
-                    <Button maxWidth="Infinity" onAction="#handleResetTransform"
-                            style="-fx-background-color: #555; -fx-text-fill: white; -fx-background-radius: 5;"
-                            text="Скинути камеру">
+
+                    <Button maxWidth="Infinity" onAction="#handleDrawButton" style="-fx-background-color: #5bc0de; -fx-text-fill: white;" text="Перемалювати примусово">
                         <cursor>
-                            <Cursor fx:constant="HAND"/>
+                            <Cursor fx:constant="HAND" />
                         </cursor>
                     </Button>
                 </VBox>
             </TitledPane>
-
-            <TitledPane animated="false" collapsible="false" text="Відображення">
-                <VBox spacing="12.0">
-                    <VBox spacing="5.0">
-                        <Label text="Колір ліній:" textFill="#333333"/>
-                        <ColorPicker fx:id="colorPicker" maxWidth="Infinity" style="-fx-background-radius: 5;"/>
-                    </VBox>
-
-                    <Separator opacity="0.5"/>
-
-                    <CheckBox fx:id="chkShowCenter" onAction="#handleShowCenterPoint" selected="true"
-                              text="Показати осі"/>
-                    <CheckBox fx:id="chkAutoRotate" onAction="#handleAutoRotateToggle" text="Авто-обертання"/>
-                    <CheckBox fx:id="chkZBuffer" onAction="#handleZBufferToggle" selected="true" text="Z-Buffer (Видалення невидимих)" />
-                </VBox>
-            </TitledPane>
-
-            <TitledPane animated="false" collapsible="false" text="Параметри">
-                <VBox spacing="15.0">
-                    <VBox spacing="5.0">
-                        <Label text="Осі обертання:"/>
-                        <HBox spacing="15.0">
-                            <CheckBox fx:id="chkRotateX" onAction="#handleAxisChange" text="X"/>
-                            <CheckBox fx:id="chkRotateY" onAction="#handleAxisChange" selected="true" text="Y"/>
-                            <CheckBox fx:id="chkRotateZ" onAction="#handleAxisChange" text="Z"/>
-                        </HBox>
-                    </VBox>
-
-                    <VBox spacing="5.0">
-                        <Label text="Швидкість обертання (клавіші):"/>
-                        <Slider fx:id="sliderRotationSpeed" blockIncrement="1.0" max="20.0" min="1.0" value="10.0"/>
-                    </VBox>
-                    <VBox spacing="5.0">
-                        <Label text="Швидкість авто-обертання:"/>
-                        <Slider fx:id="sliderAutoRotationSpeed" blockIncrement="1.0" max="5.0" min="0.1" value="1.5"/>
-                    </VBox>
-                    <VBox spacing="5.0">
-                        <Label text="Масштаб:"/>
-                        <Slider fx:id="sliderCellSize" max="200.0" min="50.0" value="100.0"/>
-                    </VBox>
-
-                    <Separator opacity="0.3"/>
-
-                    <VBox spacing="10.0">
-                        <CheckBox fx:id="chkShowFigureFace" onAction="#handleDrawFace" selected="true"
-                                  text="Малювати грані"/>
-                        <CheckBox fx:id="chkFigureFrame" onAction="#handleDrawFrameOfFigure" selected="true"
-                                  text="Малювати каркас"/>
-                    </VBox>
-                </VBox>
-            </TitledPane>
-
-            <Separator opacity="0.1">
-                <VBox.margin>
-                    <Insets top="10.0" />
-                </VBox.margin>
-            </Separator>
-
-            <VBox spacing="5.0" style="-fx-background-color: #333; -fx-background-radius: 5; -fx-padding: 10;">
-                <Label text="Гарячі клавіші:" textFill="#dddddd">
-                    <font>
-                        <Font name="System Bold" size="12.0" />
-                    </font>
-                </Label>
-                <Label text="W/S - Вверх/Вниз&#10;A/D - Вліво/Вправо&#10;Q/E - Zoom +/-&#10;R/F - Обертання" textFill="#999999" wrapText="true">
-                    <font>
-                        <Font name="Consolas" size="12.0" />
-                    </font>
-                </Label>
-            </VBox>
 
         </VBox>
     </right>

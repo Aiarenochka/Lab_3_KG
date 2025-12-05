@@ -16,13 +16,14 @@ import main.spaceship.*;
 public class Controller {
     @FXML private Canvas canvas;
     @FXML private ColorPicker colorPicker;
-    @FXML private CheckBox chkShowCenter;
+    // @FXML private CheckBox chkShowCenter; -> ВИДАЛЕНО (Сміття)
     @FXML private CheckBox chkAutoRotate;
     @FXML private CheckBox chkShowFigureFace;
     @FXML private CheckBox chkFigureFrame;
     @FXML private CheckBox chkRotateX, chkRotateY, chkRotateZ;
     @FXML private CheckBox chkZBuffer;
-    @FXML private Slider sliderRotationSpeed;
+
+    // @FXML private Slider sliderRotationSpeed; -> ВИДАЛЕНО (Сміття)
     @FXML private Slider sliderAutoRotationSpeed;
     @FXML private Slider sliderCellSize;
 
@@ -33,15 +34,16 @@ public class Controller {
 
     private int cellSize;
     private int movingStep;
-    private int rotationSpeed;
 
-    private int X0, Y0, Z0;
+    // Фіксована швидкість для ручного обертання клавішами R/F
+    private final int manualRotationSpeed = 5;
+
     private double rotationCenterX, rotationCenterY, rotationCenterZ;
 
-    private boolean showCenterPoint = false;
+    // private boolean showCenterPoint = false; -> ВИДАЛЕНО
     private boolean[] isRotateAxes;
     private boolean showFigureFace = true;
-    private boolean showFigureFrame = false; // Вимкнено каркас для краси
+    private boolean showFigureFrame = true;
     private boolean useZBuffer = true;
 
     private boolean autoRotate = true;
@@ -55,24 +57,23 @@ public class Controller {
         cellSize = 120;
         int gridSize = 1;
         movingStep = 10;
-        rotationSpeed = 5;
-        rotationAnglePerFrame = 0.5;
+        rotationAnglePerFrame = 1.0;
 
-        X0 = 0; Y0 = 0; Z0 = 0;
+        int X0 = 0; int Y0 = 0; int Z0 = 0;
         rotationCenterX = X0; rotationCenterY = Y0; rotationCenterZ = Z0;
         isRotateAxes = new boolean[]{false, true, false};
 
         transformMatrix.translate(canvas.getWidth() / 2, canvas.getHeight() / 2, 0);
         transformMatrix.rotateX(-20); // Нахил для кращого огляду
 
-        colorPicker.setValue(Color.BLACK);
+        colorPicker.setValue(Color.BLACK); // Колір каркасу за замовчуванням
 
         math = new MathUtils(transformMatrix);
         render = new RenderEngine(canvas, transformMatrix, useZBuffer, cellSize, pixelSize, gridSize);
         drawingSpaceShip = new DrawingSpaceShip(math, render, colorPicker.getValue(), cellSize,
                 showFigureFace, showFigureFrame);
 
-        chkShowCenter.setSelected(showCenterPoint);
+        // chkShowCenter.setSelected(showCenterPoint); -> ВИДАЛЕНО
         chkAutoRotate.setSelected(autoRotate);
         chkShowFigureFace.setSelected(showFigureFace);
         chkFigureFrame.setSelected(showFigureFrame);
@@ -82,12 +83,14 @@ public class Controller {
         chkRotateY.setSelected(isRotateAxes[1]);
         chkRotateZ.setSelected(isRotateAxes[2]);
 
-        sliderRotationSpeed.valueProperty().addListener(
-                (obs, oldVal, newVal) -> rotationSpeed = newVal.intValue());
+        // Слухач для ручного слайдера ВИДАЛЕНО.
+
+        // Слухач для авто-обертання
         sliderAutoRotationSpeed.valueProperty().addListener(
                 (obs, oldVal, newVal) -> rotationAnglePerFrame = newVal.doubleValue()
         );
 
+        // Слухач для масштабу
         sliderCellSize.setValue(cellSize);
         sliderCellSize.valueProperty().addListener((obs, oldVal, newVal) -> {
             cellSize = newVal.intValue();
@@ -96,6 +99,7 @@ public class Controller {
             drawFigure();
         });
 
+        // Анімація
         animationTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
@@ -104,11 +108,13 @@ public class Controller {
         };
         if (autoRotate) animationTimer.start();
 
+        // Ресайз вікна
         canvas.sceneProperty().addListener((observable, oldValue, newScene) -> {
             if (newScene != null) {
                 setupCanvasEvents();
-                canvas.widthProperty().bind(canvas.getScene().widthProperty().subtract(350));
-                canvas.heightProperty().bind(canvas.getScene().heightProperty().subtract(50));
+                // Підлаштовуємо розмір Canvas під вікно (мінус панель справа)
+                canvas.widthProperty().bind(canvas.getScene().widthProperty().subtract(320));
+                canvas.heightProperty().bind(canvas.getScene().heightProperty().subtract(20));
 
                 canvas.widthProperty().addListener(e -> {
                     transformMatrix.reset();
@@ -122,7 +128,9 @@ public class Controller {
     }
 
     @FXML private void handleDrawButton() { drawFigure(); }
-    @FXML private void handleShowCenterPoint(){ showCenterPoint = chkShowCenter.isSelected(); drawFigure(); }
+
+    // handleShowCenterPoint() -> ВИДАЛЕНО
+
     @FXML private void handleResetTransform() {
         transformMatrix.reset();
         transformMatrix.translate(canvas.getWidth() / 2, canvas.getHeight() / 2, 0);
@@ -178,8 +186,9 @@ public class Controller {
             case D -> tempTransform.translate(movingStep, 0, 0);
             case Q -> sliderCellSize.setValue(sliderCellSize.getValue() - 5);
             case E -> sliderCellSize.setValue(sliderCellSize.getValue() + 5);
-            case R -> tempTransform.rotateAroundPoint(rotationSpeed, rotationCenterX, rotationCenterY, rotationCenterZ, isRotateAxes);
-            case F -> tempTransform.rotateAroundPoint(-rotationSpeed, rotationCenterX, rotationCenterY, rotationCenterZ, isRotateAxes);
+            // Використовуємо фіксовану manualRotationSpeed замість старого слайдера
+            case R -> tempTransform.rotateAroundPoint(manualRotationSpeed, rotationCenterX, rotationCenterY, rotationCenterZ, isRotateAxes);
+            case F -> tempTransform.rotateAroundPoint(-manualRotationSpeed, rotationCenterX, rotationCenterY, rotationCenterZ, isRotateAxes);
             case X -> { isRotateAxes[0] = !isRotateAxes[0]; updateAxisCheckBoxes(); }
             case Y -> { isRotateAxes[1] = !isRotateAxes[1]; updateAxisCheckBoxes(); }
             case Z -> { isRotateAxes[2] = !isRotateAxes[2]; updateAxisCheckBoxes(); }
@@ -201,9 +210,11 @@ public class Controller {
         render.clearCanvas();
         render.initializeZBuffer();
 
-        if(showCenterPoint) render.drawCenter((int)rotationCenterX, (int)rotationCenterY, (int)rotationCenterZ);
+        // Відображення центру прибрано, бо воно заважає сприймати 3D модель
+        // if(showCenterPoint) render.drawCenter(...);
 
         drawingSpaceShip.setColorPicker(colorPicker.getValue());
+        // Малюємо фігуру
         drawingSpaceShip.drawShape(0, 0, 0);
     }
 }
