@@ -1,13 +1,12 @@
 package main.render;
 
-import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.paint.Color;
 import main.controller.Point3D;
+import main.mathUtils.MathUtils;
 import main.mathUtils.TransformationMatrix3D;
-import main.mathUtils.*;
 import java.util.Arrays;
 
 public class RenderEngine {
@@ -18,33 +17,27 @@ public class RenderEngine {
     private double[][] zBuffer;
     private final PixelWriter pixelWriter;
     private int width, height;
-    private final int pixelSize, gridSize;
 
-    private int cellSize;
+    private final int pixelSize;
     private boolean useZBuffer;
 
-    public RenderEngine(Canvas canvas, TransformationMatrix3D transformMatrix, boolean useZBuffer, int cellSize, int pixelSize, int gridSize) {
+    public RenderEngine(Canvas canvas, TransformationMatrix3D transformMatrix, boolean useZBuffer, int pixelSize) {
         this.gc = canvas.getGraphicsContext2D();
         this.transformMatrix = transformMatrix;
         this.pixelWriter = canvas.getGraphicsContext2D().getPixelWriter();
         this.width = (int) canvas.getWidth();
         this.height = (int) canvas.getHeight();
-
         this.pixelSize = pixelSize;
-        this.cellSize = cellSize;
-        this.gridSize = gridSize;
+        this.useZBuffer = useZBuffer;
+        this.math = new MathUtils(transformMatrix);
 
         if (width > 0 && height > 0) {
             zBuffer = new double[width][height];
         } else {
             zBuffer = new double[1][1];
         }
-
-        this.useZBuffer = useZBuffer;
-        math = new MathUtils(transformMatrix);
     }
 
-    public void setCellSize(int cellSize){ this.cellSize = cellSize; }
     public void setUseZBuffer(boolean useZBuffer){ this.useZBuffer = useZBuffer; }
 
     public void updateSize(int newWidth, int newHeight) {
@@ -68,13 +61,10 @@ public class RenderEngine {
     }
 
     public void drawLineBresenham(int x1, int y1, int z1_world, int x2, int y2, int z2_world, Color color) {
-        Point2D p1 = transformMatrix.transform(x1, y1, z1_world);
-        Point2D p2 = transformMatrix.transform(x2, y2, z2_world);
-        double z_p1 = transformMatrix.getProjectedPoint(x1, y1, z1_world).z;
-        double z_p2 = transformMatrix.getProjectedPoint(x2, y2, z2_world).z;
+        Point3D p1 = transformMatrix.getProjectedPoint(x1, y1, z1_world);
+        Point3D p2 = transformMatrix.getProjectedPoint(x2, y2, z2_world);
 
-        // Для каркасу (білий/чорний контур користувача) додаємо великий зсув
-        drawBresenhamInternal((int)p1.getX(), (int)p1.getY(), z_p1 + 1.0, (int)p2.getX(), (int)p2.getY(), z_p2 + 1.0, color);
+        drawBresenhamInternal((int)p1.x, (int)p1.y, p1.z + 1.0, (int)p2.x, (int)p2.y, p2.z + 1.0, color);
     }
 
     private void drawBresenhamInternal(int x1, int y1, double z1, int x2, int y2, double z2, Color color) {
@@ -104,8 +94,7 @@ public class RenderEngine {
     public void drawPixelZ(int x, int y, double z, Color color) {
         if (x < 0 || x >= width || y < 0 || y >= height) return;
 
-        // Стандартна перевірка Z-буфера
-        if (!useZBuffer || z > zBuffer[x][y]) {
+        if (!useZBuffer || z >= zBuffer[x][y] - 0.0001) {
             zBuffer[x][y] = z;
             pixelWriter.setColor(x, y, color);
 
@@ -120,25 +109,16 @@ public class RenderEngine {
         }
     }
 
-    // --- ОСНОВНИЙ МЕТОД ---
     public void drawFace(Point3D p1, Point3D p2, Point3D p3, Point3D p4, Color baseColor){
-
-        // 1. BACK-FACE CULLING (Відсікання задніх граней)
         double v1x = p2.x - p1.x;
         double v1y = p2.y - p1.y;
         double v2x = p3.x - p1.x;
         double v2y = p3.y - p1.y;
 
-        // Векторний добуток (тільки Z-компонента)
-        double crossZ = v1x * v2y - v1y * v2x;
+        if ((v1x * v2y - v1y * v2x) > 0) return;
 
-        // Якщо грань дивиться всередину - пропускаємо
-        if (crossZ > 0) return;
-
-        // Розрахунок кольору (трохи затемнюємо залежно від кута)
         Color color = math.calculateShading(p1, p2, p3, baseColor);
 
-        // 2. Тільки ЗАЛИВКА. Ніяких ліній поверх.
         fillTriangleZ(p1, p2, p3, color);
         if(p4 != null) fillTriangleZ(p1, p3, p4, color);
     }
@@ -158,11 +138,7 @@ public class RenderEngine {
                 double w2 = ((p3.y - p1.y) * (x - p3.x) + (p1.x - p3.x) * (y - p3.y)) / denominator;
                 double w3 = 1.0 - w1 - w2;
 
-                // Точне математичне відсікання. Ніяких -0.05.
-                // 0 або дуже маленький epsilon щоб прибрати сміття на краях.
-                double tolerance = 0;
-
-                if (w1 >= tolerance && w2 >= tolerance && w3 >= tolerance) {
+                if (w1 >= 0 && w2 >= 0 && w3 >= 0) {
                     double z = w1 * p1.z + w2 * p2.z + w3 * p3.z;
                     drawPixelZ(x, y, z, color);
                 }

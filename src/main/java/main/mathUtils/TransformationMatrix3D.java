@@ -1,6 +1,5 @@
 package main.mathUtils;
 
-import javafx.geometry.Point2D;
 import main.controller.Point3D;
 
 public class TransformationMatrix3D {
@@ -37,20 +36,17 @@ public class TransformationMatrix3D {
         this.matrix = res;
     }
 
-    public Point2D transform(double x, double y, double z){
-        double[] vec = new double[] {x, y, z, 1};
-        double[] res = new double[4];
-        for(int i = 0; i < 4; i++){
-            res[i] = 0;
-            for(int j = 0; j < 4; j++){
-                res[i] += matrix[i][j] * vec[j];
+    public void preMultiply(TransformationMatrix3D other) {
+        double[][] res = new double[4][4];
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                res[i][j] = other.matrix[i][0] * this.matrix[0][j] +
+                        other.matrix[i][1] * this.matrix[1][j] +
+                        other.matrix[i][2] * this.matrix[2][j] +
+                        other.matrix[i][3] * this.matrix[3][j];
             }
         }
-        double w = 1 - (res[2] / PROJECTION_CENTER_C);
-        double px = res[0] / w;
-        double py = res[1] / w;
-
-        return new Point2D(px, py);
+        this.matrix = res;
     }
 
     public void translate(double tx, double ty, double tz){
@@ -62,17 +58,6 @@ public class TransformationMatrix3D {
                 {0, 0, 0, 1}
         };
         multiply(translation);
-    }
-
-    public void scale(double sx, double sy, double sz){
-        TransformationMatrix3D scaling = new TransformationMatrix3D();
-        scaling.matrix = new double[][] {
-                {sx, 0, 0, 0},
-                {0, sy, 0, 0},
-                {0, 0, sz, 0},
-                {0, 0, 0, 1}
-        };
-        multiply(scaling);
     }
 
     public void rotateZ(double angleDegrees){
@@ -89,6 +74,7 @@ public class TransformationMatrix3D {
         };
         multiply(rotation);
     }
+
     public void rotateX(double angleDegrees){
         double angleRadians = Math.toRadians(angleDegrees);
         double cos = Math.cos(angleRadians);
@@ -103,6 +89,7 @@ public class TransformationMatrix3D {
         };
         multiply(rotation);
     }
+
     public void rotateY(double angleDegrees){
         double angleRadians = Math.toRadians(angleDegrees);
         double cos = Math.cos(angleRadians);
@@ -117,6 +104,7 @@ public class TransformationMatrix3D {
         };
         multiply(rotation);
     }
+
     public void rotateAroundPoint(double angle, double cx, double cy, double cz,
                                   boolean[] axes) {
         translate(-cx, -cy, -cz);

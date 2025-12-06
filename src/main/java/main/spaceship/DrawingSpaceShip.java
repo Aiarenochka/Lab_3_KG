@@ -40,14 +40,11 @@ public class DrawingSpaceShip {
 
             for (int j = 0; j < face.length; j++) {
                 double xLocal = face[j].x * scale;
-                // Зсуваємо вниз (-2.0), щоб центр обертання був посередині ракети
                 double yLocal = (face[j].y - 2.0) * scale;
                 double zLocal = face[j].z * scale;
-                // Інвертуємо Y, бо в JavaFX (0,0) зліва зверху
-                transformedFace[j] = new Point3D(centerX + (int)xLocal, centerY - (int)yLocal, centerZ + (int)zLocal);
+                transformedFace[j] = new Point3D(centerX + xLocal, centerY - yLocal, centerZ + zLocal);
             }
 
-            // Проєктуємо
             Point3D p1 = math.getProject(transformedFace[0].x, transformedFace[0].y, transformedFace[0].z);
             Point3D p2 = math.getProject(transformedFace[1].x, transformedFace[1].y, transformedFace[1].z);
             Point3D p3 = math.getProject(transformedFace[2].x, transformedFace[2].y, transformedFace[2].z);
@@ -56,41 +53,28 @@ public class DrawingSpaceShip {
 
             if(showFigureFace) {
                 Color faceColor;
-                // Логіка кольорів для НОВОЇ моделі (90 полігонів)
-                if (i < 12) {
-                    faceColor = Color.TOMATO; // Ніс (12)
-                } else if (i < 24) {
-                    faceColor = Color.WHITESMOKE; // Верхній перехід (12)
-                } else if (i < 36) {
-                    faceColor = Color.LIGHTGREY; // Корпус (12)
-                } else if (i < 48) {
-                    faceColor = Color.DIMGRAY; // Хвіст (12)
-                } else if (i < 60) {
-                    faceColor = Color.DARKSLATEGRAY; // Сопло (12)
-                } else if (i < 70) {
-                    faceColor = Color.BLACK; // Дно (10)
-                } else {
-                    faceColor = Color.FIREBRICK; // Плавники (20)
-                }
+                if (i < 12) faceColor = Color.TOMATO;
+                else if (i < 24) faceColor = Color.WHITESMOKE;
+                else if (i < 36) faceColor = Color.LIGHTGREY;
+                else if (i < 48) faceColor = Color.DIMGRAY;
+                else if (i < 60) faceColor = Color.DARKSLATEGRAY;
+                else if (i < 70) faceColor = Color.BLACK;
+                else faceColor = Color.FIREBRICK;
 
                 render.drawFace(p1, p2, p3, p4, faceColor);
             }
 
-            // Каркас (якщо увімкнено)
             if(showFigureFrame) {
                 render.drawLineBresenham((int)transformedFace[0].x, (int)transformedFace[0].y, (int)transformedFace[0].z,
                         (int)transformedFace[1].x, (int)transformedFace[1].y, (int)transformedFace[1].z, userColor);
                 render.drawLineBresenham((int)transformedFace[1].x, (int)transformedFace[1].y, (int)transformedFace[1].z,
                         (int)transformedFace[2].x, (int)transformedFace[2].y, (int)transformedFace[2].z, userColor);
-
                 if (p4 != null) {
-                    // Для чотирикутників
                     render.drawLineBresenham((int)transformedFace[2].x, (int)transformedFace[2].y, (int)transformedFace[2].z,
                             (int)transformedFace[3].x, (int)transformedFace[3].y, (int)transformedFace[3].z, userColor);
                     render.drawLineBresenham((int)transformedFace[3].x, (int)transformedFace[3].y, (int)transformedFace[3].z,
                             (int)transformedFace[0].x, (int)transformedFace[0].y, (int)transformedFace[0].z, userColor);
                 } else {
-                    // Для трикутників
                     render.drawLineBresenham((int)transformedFace[2].x, (int)transformedFace[2].y, (int)transformedFace[2].z,
                             (int)transformedFace[0].x, (int)transformedFace[0].y, (int)transformedFace[0].z, userColor);
                 }

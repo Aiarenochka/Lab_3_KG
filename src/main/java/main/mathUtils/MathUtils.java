@@ -10,18 +10,8 @@ public class MathUtils {
         this.transformMatrix = transformMatrix;
     }
 
-    private Point3D project(double x, double y, double z) {
-        // ВИПРАВЛЕНО: Прибрано зайве приведення до (int).
-        // Передаємо точні double координати в матрицю.
-        return transformMatrix.getProjectedPoint(x, y, z);
-    }
-
     public Point3D getProject(double x, double y, double z){
-        return project(x, y, z);
-    }
-
-    public int cellNum(int start, int num, int cellSize){
-        return start + cellSize * num;
+        return transformMatrix.getProjectedPoint(x, y, z);
     }
 
     public Color calculateShading(Point3D p1, Point3D p2, Point3D p3, Color baseColor) {

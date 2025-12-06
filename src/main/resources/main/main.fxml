@@ -30,7 +30,7 @@
     <right>
         <VBox prefWidth="300.0" spacing="10.0" style="-fx-background-color: #333333; -fx-padding: 15;">
 
-            <Label alignment="CENTER" maxWidth="Infinity" text="SPACE ROCKET 3D" textFill="WHITE">
+            <Label alignment="CENTER" maxWidth="Infinity" text="SPACE SHIP 3D" textFill="WHITE">
                 <font>
                     <Font name="System Bold" size="20.0" />
                 </font>
@@ -39,20 +39,20 @@
                 </padding>
             </Label>
 
-            <TitledPane animated="false" collapsible="false" text="Рендеринг (Лаб 6)">
+            <TitledPane animated="false" collapsible="false" text="Рендеринг">
                 <VBox spacing="10.0">
-                    <CheckBox fx:id="chkZBuffer" onAction="#handleZBufferToggle" selected="true" text="Z-Buffer (Приховання ліній)" />
-                    <CheckBox fx:id="chkShowFigureFace" onAction="#handleDrawFace" selected="true" text="Показувати грані (Заливка)" />
-                    <CheckBox fx:id="chkFigureFrame" onAction="#handleDrawFrameOfFigure" selected="true" text="Показувати каркас (Сітка)" />
+                    <CheckBox fx:id="chkZBuffer" onAction="#handleZBufferToggle" selected="true" text="Z-Buffer" />
+                    <CheckBox fx:id="chkShowFigureFace" onAction="#handleDrawFace" selected="true" text="Показувати грані" />
+                    <CheckBox fx:id="chkFigureFrame" onAction="#handleDrawFrameOfFigure" selected="true" text="Показувати каркас" />
                     <Separator />
                     <Label text="Колір каркасу:" />
                     <ColorPicker fx:id="colorPicker" maxWidth="Infinity" />
                 </VBox>
             </TitledPane>
 
-            <TitledPane animated="false" collapsible="false" text="Трансформація (Лаб 5)">
+            <TitledPane animated="false" collapsible="false" text="Трансформація">
                 <VBox spacing="10.0">
-                    <Label text="Масштаб (Zoom):" />
+                    <Label text="Масштаб:" />
                     <Slider fx:id="sliderCellSize" blockIncrement="10.0" max="250.0" min="50.0" value="120.0" />
 
                     <Separator />
@@ -80,12 +80,6 @@
                     <Separator />
 
                     <Button maxWidth="Infinity" onAction="#handleResetTransform" style="-fx-background-color: #d9534f; -fx-text-fill: white;" text="Скинути позицію">
-                        <cursor>
-                            <Cursor fx:constant="HAND" />
-                        </cursor>
-                    </Button>
-
-                    <Button maxWidth="Infinity" onAction="#handleDrawButton" style="-fx-background-color: #5bc0de; -fx-text-fill: white;" text="Перемалювати примусово">
                         <cursor>
                             <Cursor fx:constant="HAND" />
                         </cursor>

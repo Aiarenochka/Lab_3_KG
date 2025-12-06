@@ -18,9 +18,7 @@ public class Main extends Application {
         Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/main/main.fxml")));
 
         stage.setTitle("Лабораторна робота №4-6 - Space Interceptor");
-        // Змінив розмір на більш компактний: 1200x800
         stage.setScene(new Scene(root, 1200, 800));
-        // Дозволяємо змінювати розмір вікна, якщо треба
         stage.setResizable(true);
         stage.show();
     }

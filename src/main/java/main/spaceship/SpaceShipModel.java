@@ -15,7 +15,6 @@ public class SpaceShipModel {
     public List<Point3D[]> getSpaceShipFaces() {
         List<Point3D[]> faces = new ArrayList<>();
 
-        // 1. Ніс
         for (int i = 0; i < 12; i++) {
             int next = (i + 1) % 12;
             faces.add(new Point3D[]{
@@ -25,13 +24,11 @@ public class SpaceShipModel {
             });
         }
 
-        // 2-5. Корпус (Кільця)
         addRingStrip(faces, 1, 13, 12);
         addRingStrip(faces, 13, 25, 12);
         addRingStrip(faces, 25, 37, 12);
         addRingStrip(faces, 37, 49, 12);
 
-        // 6. Дно
         for (int i = 0; i < 10; i++) {
             faces.add(new Point3D[]{
                     v.get(49),
@@ -40,46 +37,32 @@ public class SpaceShipModel {
             });
         }
 
-        // 7. Плавники (Всі робимо двосторонніми для надійності)
-
-        // Плавник 1 (+X)
-        addDoubleSidedFinFaces(faces, 37, 25, 61, 62, 63, 64);
-
-        // Плавник 2 (+Z)
-        addDoubleSidedFinFaces(faces, 46, 34, 65, 66, 67, 68);
-
-        // Плавник 3 (-X)
-        addDoubleSidedFinFaces(faces, 43, 31, 69, 70, 71, 72);
-
-        // Плавник 4 (-Z)
-        addDoubleSidedFinFaces(faces, 40, 28, 73, 74, 75, 76);
+        addDoubleSidedFinFaces(faces, 37, 25, 61, 62, 63, 64); // +X
+        addDoubleSidedFinFaces(faces, 46, 34, 65, 66, 67, 68); // +Z
+        addDoubleSidedFinFaces(faces, 43, 31, 69, 70, 71, 72); // -X
+        addDoubleSidedFinFaces(faces, 40, 28, 73, 74, 75, 76); // -Z
 
         return faces;
     }
 
     private void initVertices() {
-        // v1: Кінчик носа
-        v.add(new Point3D(0.0000, 7.0000, 0.0000));
+        v.add(new Point3D(0.0000, 7.0000, 0.0000)); // v0
 
-        // Кільця
         generateRing(5.0, 0.5);
         generateRing(4.8, 0.7);
         generateRing(1.0, 0.7);
         generateRing(0.0, 0.5);
         generateRing(-2.0, 0.8);
 
-        // Плавники (Порядок товщини: Front -> Back)
-
-        // Fin 1 (+X)
         v.add(new Point3D(2.0, -1.5, 0.05)); v.add(new Point3D(2.0, -1.5, -0.05));
         v.add(new Point3D(2.0, -2.5, 0.05)); v.add(new Point3D(2.0, -2.5, -0.05));
-        // Fin 2 (+Z)
+
         v.add(new Point3D(0.05, -1.5, 2.0)); v.add(new Point3D(-0.05, -1.5, 2.0));
         v.add(new Point3D(0.05, -2.5, 2.0)); v.add(new Point3D(-0.05, -2.5, 2.0));
-        // Fin 3 (-X)
+
         v.add(new Point3D(-2.0, -1.5, 0.05)); v.add(new Point3D(-2.0, -1.5, -0.05));
         v.add(new Point3D(-2.0, -2.5, 0.05)); v.add(new Point3D(-2.0, -2.5, -0.05));
-        // Fin 4 (-Z)
+
         v.add(new Point3D(0.05, -1.5, -2.0)); v.add(new Point3D(-0.05, -1.5, -2.0));
         v.add(new Point3D(0.05, -2.5, -2.0)); v.add(new Point3D(-0.05, -2.5, -2.0));
     }
@@ -101,25 +84,19 @@ public class SpaceShipModel {
         }
     }
 
-    // "Бронебійний" метод: додає кожну грань ДВІЧІ (туди і назад)
     private void addDoubleSidedFinFaces(List<Point3D[]> faces, int bodyBotIdx, int bodyTopIdx, int v1, int v2, int v3, int v4) {
-        // Додаємо 5 граней плавника
-        addDoubleQuad(faces, bodyBotIdx, bodyTopIdx, v1, v3); // Бокова 1
-        addDoubleQuad(faces, bodyTopIdx, bodyBotIdx, v4, v2); // Бокова 2
-        addDoubleQuad(faces, v3, v1, v2, v4);                 // Передня
-        addDoubleQuad(faces, bodyTopIdx, v2, v1);             // Верхня (трикутник)
-        addDoubleQuad(faces, bodyBotIdx, v3, v4);             // Нижня (трикутник)
+        addDoubleQuad(faces, bodyBotIdx, bodyTopIdx, v1, v3);
+        addDoubleQuad(faces, bodyTopIdx, bodyBotIdx, v4, v2);
+        addDoubleQuad(faces, v3, v1, v2, v4);
+        addDoubleQuad(faces, bodyTopIdx, v2, v1);
+        addDoubleQuad(faces, bodyBotIdx, v3, v4);
     }
 
-    // Додає грань у двох напрямках (Normal та Inverted)
     private void addDoubleQuad(List<Point3D[]> faces, int i1, int i2, int i3, int i4) {
-        // Прямий напрямок
         faces.add(new Point3D[]{ v.get(i1), v.get(i2), v.get(i3), v.get(i4) });
-        // Зворотний напрямок
         faces.add(new Point3D[]{ v.get(i4), v.get(i3), v.get(i2), v.get(i1) });
     }
 
-    // Перевантаження для трикутників (верх/низ плавника)
     private void addDoubleQuad(List<Point3D[]> faces, int i1, int i2, int i3) {
         faces.add(new Point3D[]{ v.get(i1), v.get(i2), v.get(i3) });
         faces.add(new Point3D[]{ v.get(i3), v.get(i2), v.get(i1) });
